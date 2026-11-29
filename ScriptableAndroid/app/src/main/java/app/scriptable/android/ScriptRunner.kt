@@ -1,6 +1,9 @@
 package app.scriptable.android
 
 import android.content.Context
+import com.dokar.quickjs.binding.asyncFunction
+import com.dokar.quickjs.binding.function
+import com.dokar.quickjs.evaluate
 import com.dokar.quickjs.quickJs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +46,7 @@ object ScriptRunner {
                 asyncFunction("__async") { a -> bridge.async(a[0] as String, a[1] as String) }
                 evaluate<Any?>(prelude, "prelude.js")
                 // async wrapper gives scripts top-level await / return. 包一层 async 以支持顶层 await。
-                evaluate<Any?>("(async () => {\n$src\n})()", "$name.js")
+                evaluate<Any?>("await (async () => {\n$src\n})();", "$name.js")
             }
         } catch (e: CancellationException) { throw e
         } catch (e: Throwable) { if (e.message?.contains("__SCRIPT_COMPLETE__") != true) error = e.message ?: e.toString() }

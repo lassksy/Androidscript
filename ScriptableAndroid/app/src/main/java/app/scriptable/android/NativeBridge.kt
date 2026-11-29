@@ -71,7 +71,7 @@ class NativeBridge(private val ctx: Context, private val name: String, private v
             "write" -> { f.parentFile?.mkdirs(); f.writeBytes(Base64.decode(a.getString("b64"), Base64.DEFAULT)); null }
             "exists" -> f.exists()
             "isDir" -> f.isDirectory
-            "list" -> JSONArray((f.list() ?: emptyArray()).sorted())
+            "list" -> JSONArray((f.list() ?: emptyArray<String>()).sorted())
             "remove" -> f.deleteRecursively()
             "mkdir" -> f.mkdirs()
             "move" -> f.renameTo(safe(a.getString("to")))

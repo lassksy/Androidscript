@@ -6,33 +6,38 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.os.Bundle
 import android.util.Base64
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.*
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.action.clickable
-import androidx.glance.appwidget.*
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
+import androidx.glance.background
 import androidx.glance.color.ColorProvider as DayNight
-import androidx.glance.layout.*
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.layout.Column
+import androidx.glance.layout.ContentScale
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.height
+import androidx.glance.layout.padding
+import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 
@@ -48,7 +53,7 @@ class ScriptWidget : GlanceAppWidget() {
         val root = res?.widgetJson?.let { JSONObject(it) }
         provideContent {
             if (root != null) Stack(root, true)
-            else Box(GlanceModifier.fillMaxSize().padding(8.dp)) { Text(res?.error ?: "Tap and hold → reconfigure", maxLines = 6) }
+            else Box(GlanceModifier.fillMaxSize().padding(all = 8.dp)) { Text(res?.error ?: "Tap and hold → reconfigure", maxLines = 6) }
         }
     }
 }
@@ -112,27 +117,3 @@ private fun mod(n: JSONObject, root: Boolean = false): GlanceModifier {
     }
 }
 
-/** Shown when the user places the widget: choose which script it runs. 添加小组件时选择脚本。 */
-class WidgetConfigActivity : ComponentActivity() {
-    override fun onCreate(b: Bundle?) {
-        super.onCreate(b)
-        setResult(RESULT_CANCELED)
-        val id = intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID) ?: AppWidgetManager.INVALID_APPWIDGET_ID
-        if (id == AppWidgetManager.INVALID_APPWIDGET_ID) { finish(); return }
-        setContent {
-            MaterialTheme { Surface(Modifier.fillMaxSize().systemBarsPadding()) {
-                Column {
-                    Text(stringResource(R.string.pick_script), Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
-                    LazyColumn { items(ScriptStore.list(this@WidgetConfigActivity)) { n -> ListItem(headlineContent = { androidx.compose.material3.Text(n) }, modifier = Modifier.clickable { pick(id, n) }) } }
-                }
-            } }
-        }
-    }
-    private fun pick(id: Int, n: String) {
-        getSharedPreferences("widgets", 0).edit().putString("script_$id", n).apply()
-        lifecycleScope.launch {
-            ScriptWidget().update(this@WidgetConfigActivity, GlanceAppWidgetManager(this@WidgetConfigActivity).getGlanceIdBy(id))
-            setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)); finish()
-        }
-    }
-}
