@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Scriptable Android</string>
+    <string name="run">Run</string>
+    <string name="delete">Delete</string>
+    <string name="new_script">New Script</string>
+    <string name="console">Console</string>
+    <string name="clear">Clear</string>
+    <string name="tile">Quick Tile</string>
+    <string name="allow">Allow</string>
+    <string name="deny">Deny</string>
+    <string name="ext_title">External run request</string>
+    <string name="ext_msg">Another app or link wants to run “%1$s”. Allow?</string>
+    <string name="widget_desc">Run a script on your home screen</string>
+    <string name="pick_script">Choose a script for this widget</string>
+</resources>
